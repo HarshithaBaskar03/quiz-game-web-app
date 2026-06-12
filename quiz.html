@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Game</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.quiz-container{
+    background:white;
+    width:90%;
+    max-width:500px;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+#question{
+    font-size:20px;
+    margin-bottom:20px;
+}
+
+.btn{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    background:#f1f1f1;
+    transition:0.3s;
+}
+
+.btn:hover{
+    background:#dcdcdc;
+}
+
+.correct{
+    background:#4CAF50 !important;
+    color:white;
+}
+
+.wrong{
+    background:#f44336 !important;
+    color:white;
+}
+
+#next-btn{
+    background:#667eea;
+    color:white;
+    display:none;
+}
+
+#score{
+    text-align:center;
+    font-size:24px;
+    color:#333;
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Quiz Game</h1>
+    <div id="quiz">
+        <h2 id="question">Question</h2>
+        <div id="answer-buttons"></div>
+        <button id="next-btn" class="btn">Next Question</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+{
+    question: "What does HTML stand for?",
+    answers: [
+        {text:"Hyper Text Markup Language", correct:true},
+        {text:"High Text Machine Language", correct:false},
+        {text:"Hyper Transfer Markup Language", correct:false},
+        {text:"Home Tool Markup Language", correct:false}
+    ]
+},
+{
+    question: "Which language is used for styling web pages?",
+    answers: [
+        {text:"HTML", correct:false},
+        {text:"CSS", correct:true},
+        {text:"Python", correct:false},
+        {text:"Java", correct:false}
+    ]
+},
+{
+    question: "Which language is used for web interactivity?",
+    answers: [
+        {text:"CSS", correct:false},
+        {text:"HTML", correct:false},
+        {text:"JavaScript", correct:true},
+        {text:"SQL", correct:false}
+    ]
+},
+{
+    question: "Which company developed Java?",
+    answers: [
+        {text:"Microsoft", correct:false},
+        {text:"Sun Microsystems", correct:true},
+        {text:"Google", correct:false},
+        {text:"Apple", correct:false}
+    ]
+},
+{
+    question: "What does AI stand for?",
+    answers: [
+        {text:"Artificial Intelligence", correct:true},
+        {text:"Automatic Internet", correct:false},
+        {text:"Advanced Information", correct:false},
+        {text:"Artificial Integration", correct:false}
+    ]
+}
+];
+
+const questionElement = document.getElementById("question");
+const answerButtons = document.getElementById("answer-buttons");
+const nextButton = document.getElementById("next-btn");
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+function startQuiz(){
+    currentQuestionIndex = 0;
+    score = 0;
+    nextButton.innerHTML = "Next Question";
+    showQuestion();
+}
+
+function showQuestion(){
+    resetState();
+
+    let currentQuestion = questions[currentQuestionIndex];
+    questionElement.innerHTML =
+    (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+
+    currentQuestion.answers.forEach(answer=>{
+        const button = document.createElement("button");
+        button.innerHTML = answer.text;
+        button.classList.add("btn");
+        answerButtons.appendChild(button);
+
+        if(answer.correct){
+            button.dataset.correct = answer.correct;
+        }
+
+        button.addEventListener("click", selectAnswer);
+    });
+}
+
+function resetState(){
+    nextButton.style.display = "none";
+
+    while(answerButtons.firstChild){
+        answerButtons.removeChild(answerButtons.firstChild);
+    }
+}
+
+function selectAnswer(e){
+    const selectedBtn = e.target;
+    const isCorrect = selectedBtn.dataset.correct === "true";
+
+    if(isCorrect){
+        selectedBtn.classList.add("correct");
+        score++;
+    }else{
+        selectedBtn.classList.add("wrong");
+    }
+
+    Array.from(answerButtons.children).forEach(button=>{
+        if(button.dataset.correct === "true"){
+            button.classList.add("correct");
+        }
+        button.disabled = true;
+    });
+
+    nextButton.style.display = "block";
+}
+
+function showScore(){
+    resetState();
+
+    questionElement.innerHTML =
+    `<div id="score">🎉 You scored ${score} out of ${questions.length}!</div>`;
+
+    nextButton.innerHTML = "Play Again";
+    nextButton.style.display = "block";
+}
+
+function handleNextButton(){
+    currentQuestionIndex++;
+
+    if(currentQuestionIndex < questions.length){
+        showQuestion();
+    }else{
+        showScore();
+    }
+}
+
+nextButton.addEventListener("click", ()=>{
+    if(currentQuestionIndex < questions.length){
+        handleNextButton();
+    }else{
+        startQuiz();
+    }
+});
+
+startQuiz();
+</script>
+
+</body>
+</html>
